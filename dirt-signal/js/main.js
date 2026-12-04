@@ -20,10 +20,13 @@ import {
   treeModel,
   save,
   canSave,
+  DAILY_COINS,
+  dailyStatus,
+  claimDaily,
   purchase,
   equip,
   settle,
-} from './shopAndLocker.js';
+} from './shopAndLocker.js?v=exo1';
 
 const $ = (name) => document.getElementById(name);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -88,6 +91,7 @@ function money() {
   });
 }
 function setView(name) {
+  document.body.dataset.view = name;
   $('play-view').hidden = name !== 'play';
   $('gear-view').hidden = name !== 'gear';
   $('ride-view').hidden = name !== 'ride';
@@ -147,7 +151,16 @@ function drawPlay() {
         i ? [document.createElement('br'), document.createTextNode(word)] : [document.createTextNode(word)],
       ),
   );
-  $('hero').classList.toggle('forest', chapter === 1);
+  const forest = chapter === 1;
+  const art = $('hero').querySelector('.gate-art');
+  art.src = forest ? './assets/art/dirt-trails.webp' : './assets/art/start-gate.webp';
+  art.alt = forest ? 'BMX rider above the pines at Forest Ridge' : 'Number 27 at the Red Mesa start gate';
+  $('hero').classList.toggle('forest', forest);
+  $('trail-title').textContent = ch.name;
+  $('active-trail').textContent = selected.name;
+  $('loadout-name').textContent = getItem(save.gear.outfit).name;
+  $('feature-price').textContent = save.owned.includes('signal') ? 'Owned' : '$' + getItem('signal').price;
+  $('use-trail').textContent = open ? 'Use trail' : 'Back to lobby';
   $('chapter-label').textContent = 'CHAPTER ' + pad(chapter + 1) + ' / 02';
   $('chapter-count').textContent = pad(chapter + 1) + ' / 02';
   $('chapter-region').textContent = ch.landscape;
@@ -182,10 +195,59 @@ function drawPlay() {
   $('level-tip').textContent = open
     ? selected.tip
     : 'Clear every Dirt Trails score target to unlock this chapter.';
+  $('choose-trail').disabled = $('show-controls').disabled = mode === 'loading';
   $('launch').disabled = !open || mode === 'loading';
-  $('launch').firstChild.textContent =
-    mode === 'loading' ? 'Loading… ' : open ? 'Ride trail ' : 'Chapter locked ';
+  $('play-label').textContent = mode === 'loading' ? 'Loading…' : open ? 'Play' : 'Locked';
+  drawRewards();
 }
+function drawRewards() {
+  const { count, available } = dailyStatus();
+  const list = $('reward-days');
+  if (!list.children.length) {
+    DAILY_COINS.forEach((amount, index) => {
+      const card = element('div', 'reward');
+      const top = element('span', 'reward-day', 'Day ' + (index + 1));
+      const coins = element('span', 'coin-pile pile-' + Math.min(3, Math.floor(index / 2)));
+      coins.setAttribute('aria-hidden', 'true');
+      const value = element('b', 'reward-value', '$' + amount);
+      const claim = element('button', 'reward-claim', 'Claim');
+      claim.setAttribute('aria-label', 'Claim day ' + (index + 1) + ' reward of ' + amount + ' coins');
+      claim.onclick = async () => {
+        claim.disabled = true;
+        try {
+          const coins = await claimDaily();
+          if (coins) say('Day ' + (index + 1) + ' claimed · +$' + coins);
+        } finally {
+          drawRewards();
+        }
+      };
+      card.append(top, coins, value, claim);
+      list.append(card);
+    });
+  }
+  for (const [i, card] of [...list.children].entries()) {
+    const ready = i === count && available;
+    card.classList.toggle('ready', ready);
+    card.classList.toggle('collected', i < count);
+    card.querySelector('.reward-claim').hidden = !ready;
+    card.querySelector('.reward-claim').disabled = !ready;
+    card.querySelector('.reward-day').textContent = 'Day ' + (i + 1) + (i < count ? ' ✓' : '');
+  }
+  $('daily-status').textContent = available
+    ? 'Day ' + (count + 1) + ' ready to claim'
+    : 'Next claim at 00:00 UTC';
+}
+function watchRewardDate() {
+  setTimeout(
+    () => {
+      if (tab === 'play' && mode === 'menu') drawRewards();
+      watchRewardDate();
+    },
+    86400000 - (Date.now() % 86400000) + 100,
+  );
+}
+watchRewardDate();
+$('choose-trail').onclick = () => $('trail-dialog').showModal();
 function switchChapter() {
   chapter = 1 - chapter;
   selected = chapterLevels(chapter)[0];
@@ -218,24 +280,27 @@ function cleanRide() {
   clearRig();
   resetInput();
 }
-function showTab(next) {
+function showTab(next, initialSlot = 'bike', initialItem) {
   const stamp = ++generation;
   tab = next;
   mode = 'menu';
   cleanRide();
   if ($('run-dialog').open) $('run-dialog').close();
+  if ($('trail-dialog').open) $('trail-dialog').close();
   if (next === 'play') {
     setView('play');
     drawPlay();
     return;
   }
   setView('gear');
-  slot = 'bike';
-  previewId = save.gear[slot];
+  slot = initialSlot;
+  previewId = initialItem || save.gear[slot];
   drawGear();
   refreshGarage(stamp);
 }
-document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+document.querySelectorAll('[data-tab]').forEach((b) => {
+  b.onclick = () => showTab(b.dataset.tab, b.dataset.slot, b.dataset.preview);
+});
 function drawGear() {
   $('gear-title').textContent = tab === 'shop' ? 'Item Shop' : 'Locker';
   $('gear-intro').textContent =
@@ -467,10 +532,18 @@ async function refreshGarage(stamp) {
   }
 }
 function garageCamera() {
-  const d = camera.aspect < 0.95 ? 3.65 : 3.02;
+  const helmet = slot === 'helmet',
+    kit = slot === 'outfit';
+  const distance = (helmet ? 1.28 : kit ? 2.43 : 3.1) * (camera.aspect < 0.95 ? 1.18 : 1);
+  const focusY = helmet ? 1.04 : kit ? 0.59 : 0.36;
+  const focusX = helmet ? 0.105 : 0;
   camera.fov = 37;
-  camera.position.set(Math.sin(turn) * d, 0.9 + Math.cos(turn) * 0.13, Math.cos(turn) * d);
-  camera.lookAt(0, 0.36, 0);
+  camera.position.set(
+    focusX + Math.sin(turn) * distance,
+    focusY + distance * 0.22,
+    Math.cos(turn) * distance,
+  );
+  camera.lookAt(focusX, focusY, 0);
   camera.updateProjectionMatrix();
 }
 
@@ -1100,6 +1173,7 @@ async function startRun(level = selected) {
   selected = level;
   chapter = level.chapter;
   if ($('run-dialog').open) $('run-dialog').close();
+  if ($('trail-dialog').open) $('trail-dialog').close();
   cleanRide();
   setView('play');
   drawPlay();

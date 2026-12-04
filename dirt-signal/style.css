@@ -173,47 +173,6 @@ button:hover:not(:disabled) {
 .wrap {
   padding: clamp(16px, 2.6vw, 34px) 0 32px;
 }
-.hero {
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  background: #324c45;
-  height: clamp(250px, 25vw, 344px);
-  border: 1px solid var(--ink);
-  color: #fff7e4;
-}
-.hero img,
-.hero:after {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  z-index: -1;
-}
-.hero img {
-  object-fit: cover;
-  object-position: 60% 28%;
-}
-.hero:after {
-  content: '';
-  background: linear-gradient(
-    90deg,
-    rgba(12, 29, 28, 0.94),
-    rgba(16, 39, 34, 0.83) 17%,
-    rgba(25, 44, 36, 0.36) 37%,
-    transparent 61%
-  );
-}
-.hero.forest img {
-  filter: hue-rotate(17deg) saturate(0.76);
-  object-position: 54% 54%;
-}
-.hero-copy {
-  position: absolute;
-  left: clamp(21px, 3.5vw, 52px);
-  top: 50%;
-  transform: translateY(-50%);
-}
 .eyebrow,
 .stage-tag,
 .distance,
@@ -232,13 +191,6 @@ button:hover:not(:disabled) {
   color: var(--muted);
   font-size: 10px;
 }
-.signal-line {
-  display: inline-block;
-  width: 24px;
-  height: 3px;
-  background: var(--orange);
-  transform: skew(-24deg);
-}
 h1,
 h2,
 .course-name,
@@ -249,47 +201,9 @@ h2,
   font-weight: 800;
   font-style: italic;
 }
-.hero h1 {
-  font-size: clamp(70px, 7.7vw, 118px);
-  letter-spacing: -0.035em;
-  line-height: 0.78;
-  margin: 14px 0 18px;
-}
-.hero-meta {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 650;
-}
-.hero-meta i {
-  width: 4px;
-  height: 4px;
-  background: var(--orange);
-  transform: rotate(45deg);
-}
-.chapter-switch {
-  position: absolute;
-  right: 17px;
-  bottom: 17px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #1b2c27ea;
-  border: 1px solid #c4c2a77a;
-  border-radius: 3px;
-  color: #fff4d9;
-}
-.chapter-switch span,
 .course-no {
   font: 700 10px var(--mono);
   letter-spacing: 0.06em;
-}
-.chapter-switch button {
-  width: 32px;
-  height: 33px;
-  font-size: 24px;
-  line-height: 1;
 }
 .section-row {
   display: flex;
@@ -303,21 +217,6 @@ h2,
   font-size: clamp(29px, 3vw, 42px);
   letter-spacing: -0.035em;
   line-height: 0.95;
-}
-.text-btn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 700;
-  font-size: 12px;
-  border: 1px solid #b6bcaf;
-  padding: 7px 12px;
-  border-radius: 3px;
-  background: #eae8dc;
-}
-.text-btn span {
-  font-size: 16px;
-  line-height: 1;
 }
 .course-list {
   display: grid;
@@ -840,15 +739,6 @@ dialog::backdrop {
     padding: 5px 8px;
     gap: 5px;
   }
-  .hero {
-    height: 244px;
-  }
-  .hero h1 {
-    font-size: 75px;
-  }
-  .hero-meta {
-    font-size: 11px;
-  }
   .course-list {
     display: flex;
     overflow-x: auto;
@@ -908,29 +798,8 @@ dialog::backdrop {
     height: 15px;
     font-size: 10px;
   }
-  .hero {
-    height: 211px;
-  }
-  .hero img {
-    object-position: 65% 50%;
-  }
-  .hero-copy {
-    left: 15px;
-  }
-  .hero h1 {
-    font-size: 67px;
-  }
   .eyebrow {
     font-size: 9px;
-  }
-  .chapter-switch {
-    right: 7px;
-    bottom: 7px;
-    gap: 2px;
-  }
-  .chapter-switch button {
-    width: 27px;
-    height: 28px;
   }
   .launch-bar {
     align-items: stretch;
@@ -1015,5 +884,652 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
+  }
+}
+
+/* Start gate */
+:root {
+  --race-yellow: #ddf43b;
+  --race-black: #11151a;
+}
+body[data-view='play'] {
+  background: #14191f;
+  color: #f6f6ec;
+}
+.mast {
+  background: #12161b;
+  border-bottom: 1px solid #384049;
+  color: #f4f4ed;
+}
+.mast-inner {
+  height: 59px;
+  gap: clamp(15px, 4.8vw, 74px);
+}
+.mark:before,
+.mark:after,
+.mast nav button[aria-current]:after {
+  background: var(--race-yellow);
+}
+.mast nav button[aria-current] {
+  color: var(--race-yellow);
+}
+.rider-id {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: #bac3c4;
+  font: 700 10px var(--mono);
+  letter-spacing: 0.09em;
+}
+.rider-id b {
+  background: var(--race-yellow);
+  color: var(--race-black);
+  font: italic 800 20px/22px var(--display);
+  padding: 0 6px;
+  transform: skew(-8deg);
+}
+.wallet {
+  margin: 0 0 0 -2vw;
+  border: 1px solid #4d5254;
+  background: #272c32;
+  font-variant-numeric: tabular-nums;
+}
+.wallet i {
+  background: #f8c34b;
+  border: 2px solid #e09b2a;
+  color: #794a13;
+  outline: 1px solid #f8d374;
+}
+.paddock {
+  width: min(100%, 1760px);
+  margin: 0 auto;
+}
+.race-scene {
+  position: relative;
+  isolation: isolate;
+  height: clamp(335px, 32vw, 525px);
+  overflow: hidden;
+  background: #383024;
+}
+.gate-art,
+.race-scene::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gate-art {
+  object-fit: cover;
+  object-position: 62% 0%;
+  z-index: -2;
+}
+.race-scene::after {
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #091016ab, transparent 45%, transparent 81%, #14131755),
+    linear-gradient(0deg, #10121578, transparent 26%);
+}
+.race-scene.forest .gate-art {
+  object-position: 53% 35%;
+}
+.track-identity {
+  position: absolute;
+  left: max(4vw, calc((100% - 1320px) / 2));
+  top: 12%;
+}
+.chapter-chip,
+.kit-card small,
+.feature-tag,
+.race-tools small,
+.daily-head p,
+.reward-day {
+  font: 700 10px/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.chapter-chip {
+  display: table;
+  background: var(--race-yellow);
+  padding: 5px 11px 5px 8px;
+  color: #181b1f;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.track-identity h1 {
+  margin: 12px 0;
+  color: #fcfbf0;
+  text-shadow: 0 2px 17px #1619196b;
+  font: italic 800 clamp(76px, 8.2vw, 136px) / 0.77 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+}
+.race-location {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #f1f1e4;
+  font-size: 13px;
+  font-weight: 650;
+  text-shadow: 0 1px 5px #111;
+}
+.race-location i {
+  width: 4px;
+  height: 4px;
+  background: var(--race-yellow);
+  transform: rotate(45deg);
+}
+.kit-card,
+.feature-card {
+  position: absolute;
+  display: flex;
+  color: #f8f7e7;
+  border: 1px solid #b7bbac80;
+  background: #151a20ef;
+  text-align: left;
+  box-shadow: 0 4px 18px #10101544;
+}
+.kit-card {
+  left: max(4vw, calc((100% - 1320px) / 2));
+  bottom: 7%;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 11px 8px 8px;
+  min-width: 182px;
+}
+.kit-number {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 37px;
+  background: repeating-linear-gradient(124deg, transparent 0 6px, #b9a13f66 6px 7px), #f9cb44;
+  clip-path: polygon(7% 0, 100% 0, 89% 100%, 0 100%);
+  color: #202127;
+  font: italic 800 33px/0.9 var(--display);
+}
+.kit-card small,
+.race-tools small {
+  display: block;
+  font-size: 9px;
+  color: #bac3c6;
+}
+.kit-card b,
+.feature-foot b,
+.route-button b {
+  font: italic 800 23px/1 var(--display);
+}
+.card-arrow {
+  margin: auto 0 auto auto;
+  color: var(--race-yellow);
+}
+.feature-card {
+  right: max(3.6vw, calc((100% - 1350px) / 2));
+  bottom: 8%;
+  width: clamp(138px, 13vw, 200px);
+  height: clamp(145px, 13.5vw, 198px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 0;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(127deg, transparent 0 10px, #fac72c80 11px 12px),
+    linear-gradient(118deg, #f7e35e, #f8ca32 75%, #e9a825);
+  border-color: #f9e55c;
+}
+.feature-tag {
+  justify-self: start;
+  margin: 8px 0 0 9px;
+  padding: 3px 7px;
+  background: #24282a;
+  color: #fff5c3;
+  font-size: 9px;
+}
+.feature-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px 18% 5px;
+  filter: drop-shadow(3px 6px 2px #9f69145e);
+  transition: transform 0.18s;
+}
+.feature-card:hover img {
+  transform: translateY(-2px) rotate(-3deg);
+}
+.feature-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  background: #20232a;
+  padding: 7px 9px;
+}
+.feature-foot b {
+  font-size: clamp(15px, 1.42vw, 22px);
+  white-space: nowrap;
+}
+.feature-foot > span {
+  color: var(--race-yellow);
+  font: 700 11px var(--mono);
+}
+.race-tools {
+  display: flex;
+  align-items: stretch;
+  min-height: 66px;
+  padding: 0 max(4vw, calc((100% - 1320px) / 2));
+  gap: 0;
+  background: #1d232b;
+  border-top: 3px solid #353c41;
+  border-bottom: 1px solid #3b454d;
+}
+.race-tools > button:not(.play-button) {
+  display: flex;
+  align-items: center;
+  border-right: 1px solid #3c434a;
+  text-align: left;
+  color: #eceee7;
+  gap: 11px;
+  padding: 9px clamp(12px, 2vw, 26px);
+}
+.race-tools > .route-button {
+  min-width: 205px;
+  border-left: 1px solid #3c434a;
+}
+.route-button b {
+  display: block;
+  margin-top: 3px;
+  font-size: 25px;
+}
+.tool-chevron {
+  color: var(--race-yellow);
+  margin-left: auto;
+}
+.flag-mark {
+  display: inline-block;
+  width: 22px;
+  height: 19px;
+  border-left: 2px solid var(--race-yellow);
+  background: conic-gradient(from 90deg, #cdd7cc 25%, transparent 0 50%, #cdd7cc 0 75%, transparent 0) 2px 0 /
+    8px 8px;
+  clip-path: polygon(0 0, 100% 0, 100% 69%, 9% 69%, 9% 100%, 0 100%);
+  transform: skew(-10deg);
+}
+.controls-button {
+  text-transform: uppercase;
+  font: 700 11px var(--mono);
+  letter-spacing: 0.06em;
+}
+.control-icon {
+  font-size: 20px;
+  color: #c3cbc9;
+}
+.play-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+  padding: 4px 36px;
+  margin: 5px 0 5px auto;
+  min-width: clamp(160px, 22vw, 330px);
+  color: #13181c;
+  background: var(--race-yellow);
+  clip-path: polygon(5% 0, 100% 0, 96% 100%, 0 100%);
+  text-transform: uppercase;
+  font: italic 800 clamp(34px, 3.1vw, 50px) / 1 var(--display);
+}
+.play-button i {
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid currentColor;
+}
+.play-button:disabled {
+  color: #69726a;
+  background: #abb2a8;
+}
+.daily {
+  background: linear-gradient(110deg, #171c22, #12171d);
+  padding: 19px max(4vw, calc((100% - 1320px) / 2)) 26px;
+}
+.daily-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.daily-head h2 {
+  font-size: clamp(27px, 2.6vw, 37px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.daily-head p {
+  color: #b7c1bd;
+  font-size: 9px;
+  text-align: right;
+}
+.rewards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.reward {
+  position: relative;
+  isolation: isolate;
+  height: clamp(98px, 8.9vw, 132px);
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(129deg, transparent 0 9px, #5a9fbc12 9px 10px),
+    linear-gradient(140deg, #083044, #175778 69%, #339ab2);
+  border: 1px solid #3b6274;
+}
+.reward.ready {
+  border-color: var(--race-yellow);
+  box-shadow: 0 0 0 1px var(--race-yellow);
+}
+.reward.collected {
+  background: linear-gradient(135deg, #153b45, #285256);
+}
+.reward-day {
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  color: #e9f4ea;
+  font-size: 10px;
+}
+.reward-value {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  color: #20271b;
+  background: #d7de5b;
+  padding: 3px 7px;
+  text-align: center;
+  font: italic 800 20px/1 var(--display);
+}
+.reward.ready .reward-value {
+  text-align: left;
+  background: var(--race-yellow);
+}
+.reward-claim {
+  position: absolute;
+  inset: 0;
+  text-align: right;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  color: #131c1e;
+  padding: 0 7px 6px;
+  text-transform: uppercase;
+  font: 800 9px/0.9 var(--mono);
+}
+.reward-claim:focus-visible {
+  outline-offset: -4px;
+}
+.coin-pile {
+  position: absolute;
+  inset: 12% 5% 21%;
+  background: url('./assets/art/reward-coins.webp') no-repeat;
+  background-size: 400% 100%;
+  max-width: 155px;
+  margin: auto;
+}
+.pile-0 {
+  background-position: 0 0;
+}
+.pile-1 {
+  background-position: 33.3333% 0;
+}
+.pile-2 {
+  background-position: 66.6667% 0;
+}
+.pile-3 {
+  background-position: 100% 0;
+}
+#trail-dialog {
+  width: min(1020px, 94vw);
+}
+.trail-heading,
+.trail-chapters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.trail-heading {
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+.trail-chapters {
+  color: var(--ink);
+  font: 750 12px var(--mono);
+  white-space: nowrap;
+}
+.trail-chapters button {
+  border: 1px solid #949c8b;
+  min-height: 38px;
+  min-width: 36px;
+  font: italic 800 29px/0.9 var(--display);
+}
+#play-view button:focus-visible {
+  outline-color: white;
+}
+#launch:focus-visible {
+  background: white;
+}
+@media (max-width: 760px) {
+  .mast-inner {
+    height: 50px;
+  }
+  .race-tools {
+    padding-inline: 3vw;
+    min-height: 58px;
+  }
+  .race-tools > .route-button {
+    min-width: 165px;
+  }
+  .race-scene {
+    height: clamp(310px, 48vw, 385px);
+  }
+  .gate-art {
+    object-position: 64% 44%;
+  }
+  .track-identity h1 {
+    font-size: 76px;
+  }
+  .feature-card {
+    width: 130px;
+    height: 137px;
+  }
+  .feature-foot {
+    padding: 5px;
+  }
+  .daily {
+    padding: 16px 3vw 24px;
+  }
+  .rewards {
+    gap: 5px;
+  }
+  .reward {
+    height: 89px;
+  }
+  .reward-value {
+    font-size: 17px;
+  }
+  .reward-claim {
+    font-size: 8px;
+  }
+}
+@media (max-width: 550px) {
+  .mast-inner {
+    height: 47px;
+    gap: 9px;
+  }
+  .rider-id {
+    display: none;
+  }
+  .wallet {
+    margin: 0 0 0 auto;
+    padding: 4px 7px;
+  }
+  .race-scene {
+    height: clamp(305px, 79vw, 375px);
+  }
+  .gate-art {
+    object-position: 64% 45%;
+  }
+  .track-identity {
+    left: 4vw;
+    top: 10%;
+  }
+  .track-identity h1 {
+    font-size: clamp(62px, 16vw, 82px);
+    margin-block: 9px;
+  }
+  .chapter-chip {
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+  .race-location {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    font-size: 10px;
+  }
+  .race-location i {
+    display: none;
+  }
+  .kit-card {
+    left: 3vw;
+    bottom: 4%;
+    min-width: 124px;
+    gap: 5px;
+    padding: 4px 6px 4px 3px;
+  }
+  .kit-number {
+    width: 28px;
+    height: 27px;
+    font-size: 23px;
+  }
+  .kit-card small {
+    font-size: 7px;
+  }
+  .kit-card b {
+    font-size: 17px;
+  }
+  .feature-card {
+    right: 3vw;
+    bottom: 4%;
+    width: 113px;
+    height: 100px;
+  }
+  .feature-tag {
+    margin: 4px 0 0 5px;
+    font-size: 7px;
+    padding: 2px 4px;
+  }
+  .feature-foot b {
+    font-size: 13px;
+  }
+  .feature-foot > span {
+    font-size: 9px;
+  }
+  .race-tools {
+    min-height: 55px;
+    padding-inline: 2vw;
+  }
+  .race-tools > button:not(.play-button) {
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  .race-tools > .route-button {
+    min-width: 0;
+    flex: 1;
+  }
+  .route-button b {
+    font-size: 18px;
+  }
+  .race-tools small {
+    font-size: 7px;
+  }
+  .flag-mark {
+    width: 14px;
+    height: 15px;
+  }
+  .controls-button {
+    font-size: 8px;
+  }
+  .control-icon {
+    display: none;
+  }
+  .play-button {
+    min-width: 94px;
+    gap: 8px;
+    font-size: 29px;
+    padding: 3px 12px;
+  }
+  .play-button i {
+    border-width: 5px 0 5px 7px;
+  }
+  .daily-head p {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .rewards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .reward {
+    height: 75px;
+  }
+  .reward-day {
+    top: 4px;
+    left: 5px;
+    font-size: 8px;
+  }
+  .reward-value {
+    font-size: 15px;
+  }
+  .reward-claim {
+    padding-bottom: 5px;
+  }
+  #trail-dialog .dialog-inner {
+    padding: 14px;
+  }
+  .trail-heading h2 {
+    font-size: 35px;
+  }
+  .trail-chapters {
+    gap: 4px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .race-scene {
+    height: 215px;
+  }
+  .track-identity {
+    top: 7%;
+  }
+  .track-identity h1 {
+    font-size: 49px;
+    margin: 7px 0;
+  }
+  .kit-card {
+    bottom: 4%;
+    padding-block: 3px;
+  }
+  .feature-card {
+    height: 108px;
+  }
+  .race-tools {
+    min-height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-card img {
+    transition: none;
   }
 }

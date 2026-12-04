@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1b2827" />
+    <meta name="theme-color" content="#111419" />
     <meta
       name="description"
       content="Ride eight dirt trails, land BMX tricks and build a custom bike in Dirt Signal."
@@ -20,7 +20,7 @@
       href="./assets/fonts/barlow-condensed-800-italic.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=exo1" />
     <script type="importmap">
       {
         "imports": {
@@ -31,10 +31,10 @@
       }
     </script>
   </head>
-  <body>
+  <body data-view="play">
     <header class="mast" id="mast">
       <div class="mast-inner">
-        <button class="brand" data-tab="play" aria-label="Dirt Signal trail selection">
+        <button class="brand" data-tab="play" aria-label="Dirt Signal lobby">
           <i class="mark" aria-hidden="true"></i>DIRT SIGNAL
         </button>
         <nav aria-label="Game sections">
@@ -42,6 +42,7 @@
           <button data-tab="shop">Item Shop</button>
           <button data-tab="locker">Locker</button>
         </nav>
+        <span class="rider-id" aria-label="Rider number 27"><b>27</b><span>RIDER</span></span>
         <span class="wallet" title="Trail coins"
           ><i aria-hidden="true">$</i><b class="balance">0</b><span class="sr"> coins</span></span
         >
@@ -49,41 +50,61 @@
     </header>
     <div id="boot-error" class="error-banner" role="alert" hidden></div>
     <main>
-      <section id="play-view" class="wrap">
-        <div class="hero" id="hero">
+      <section id="play-view" class="paddock" aria-label="Race lobby">
+        <div class="race-scene" id="hero">
           <img
-            src="./assets/art/dirt-trails.webp"
-            alt="An airborne BMX rider above an alpine dirt jump"
+            class="gate-art"
+            src="./assets/art/start-gate.webp"
+            alt="Number 27 on a dirt bike at the Red Mesa start gate"
             fetchpriority="high"
+            width="1900"
+            height="667"
           />
-          <div class="hero-copy">
-            <p class="eyebrow">
-              <span class="signal-line"></span><span id="chapter-label">CHAPTER 01 / 02</span>
-            </p>
+          <div class="track-identity">
+            <p class="chapter-chip" id="chapter-label">CHAPTER 01 / 02</p>
             <h1 id="chapter-name">DIRT<br />TRAILS</h1>
-            <div class="hero-meta">
+            <div class="race-location">
               <span id="chapter-region">Red Mesa</span><i></i
               ><span id="chapter-progress">0 of 5 trails cleared</span>
             </div>
           </div>
-          <div class="chapter-switch" aria-label="Choose chapter">
-            <button id="prev-chapter" aria-label="Previous chapter">‹</button>
-            <span id="chapter-count">01 / 02</span>
-            <button id="next-chapter" aria-label="Next chapter">›</button>
+          <button class="kit-card" data-tab="locker" data-slot="outfit">
+            <span class="kit-number" aria-hidden="true">27</span>
+            <span><small>Rider loadout</small><b id="loadout-name">Ember Exo</b></span>
+            <span class="card-arrow" aria-hidden="true">↗︎</span>
+          </button>
+          <button
+            class="feature-card"
+            data-tab="shop"
+            data-slot="helmet"
+            data-preview="signal"
+            aria-label="Inspect the Signal Full-Face helmet in the Item Shop"
+          >
+            <span class="feature-tag">Featured gear</span>
+            <img src="./assets/art/signal-helmet.webp" width="264" height="220" alt="" />
+            <span class="feature-foot"><b>Signal Full-Face</b><span id="feature-price">$55</span></span>
+          </button>
+        </div>
+        <div class="race-tools">
+          <button class="route-button" id="choose-trail" aria-haspopup="dialog">
+            <span class="flag-mark" aria-hidden="true"></span>
+            <span><small>Change trail</small><b id="active-trail">First Light</b></span>
+            <span class="tool-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <button class="controls-button" id="show-controls" aria-haspopup="dialog">
+            <span class="control-icon" aria-hidden="true">⌨</span>Controls
+          </button>
+          <button class="play-button" id="launch" disabled>
+            <span id="play-label">Play</span><i aria-hidden="true"></i>
+          </button>
+        </div>
+        <section class="daily" aria-labelledby="daily-name">
+          <div class="daily-head">
+            <h2 id="daily-name">Daily rewards</h2>
+            <p id="daily-status" aria-live="polite">One claim per UTC day</p>
           </div>
-        </div>
-        <div class="section-row">
-          <h2>Choose a trail</h2>
-          <button class="text-btn" id="show-controls"><span aria-hidden="true">⌨︎</span> Controls</button>
-        </div>
-        <div id="course-list" class="course-list" aria-label="Trail selection"></div>
-        <div class="launch-bar">
-          <div>
-            <p class="eyebrow dark" id="level-meta"></p>
-            <p id="level-tip">Loading the trail list…</p>
-          </div>
-          <button class="action" id="launch" disabled>Ride trail <span aria-hidden="true">→</span></button>
-        </div>
+          <div class="rewards" id="reward-days" aria-label="Seven daily coin rewards"></div>
+        </section>
       </section>
       <section id="gear-view" class="wrap" hidden>
         <div class="section-row gear-heading">
@@ -156,6 +177,29 @@
       </section>
     </main>
     <p id="status" role="status" aria-live="polite"></p>
+    <dialog id="trail-dialog" aria-labelledby="trail-title">
+      <div class="dialog-inner">
+        <div class="trail-heading">
+          <div>
+            <p class="eyebrow dark">Trail selection</p>
+            <h2 id="trail-title">Dirt Trails</h2>
+          </div>
+          <div class="trail-chapters" aria-label="Choose chapter">
+            <button id="prev-chapter" aria-label="Previous chapter">‹</button>
+            <span id="chapter-count">01 / 02</span>
+            <button id="next-chapter" aria-label="Next chapter">›</button>
+          </div>
+        </div>
+        <div id="course-list" class="course-list" aria-label="Trails"></div>
+        <div class="launch-bar">
+          <div>
+            <p class="eyebrow dark" id="level-meta"></p>
+            <p id="level-tip"></p>
+          </div>
+          <form method="dialog"><button class="action" id="use-trail">Use trail</button></form>
+        </div>
+      </div>
+    </dialog>
     <dialog id="controls-dialog">
       <div class="dialog-inner">
         <p class="eyebrow dark">RIDER HANDBOOK</p>
@@ -205,7 +249,7 @@
     </dialog>
     <noscript><p class="error-banner">Enable JavaScript to play Dirt Signal.</p></noscript>
     <script type="module">
-      import('./js/main.js').catch((error) => {
+      import('./js/main.js?v=exo1').catch((error) => {
         const banner = document.querySelector('#boot-error');
         banner.hidden = false;
         banner.textContent =

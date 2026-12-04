@@ -217,7 +217,7 @@ export class BikePhysics {
     const dq = wrap(2 * Math.atan2(b.quaternion.z, b.quaternion.w) - this.angle);
     this.angle += dq;
     if (!this.grounded) this.air.rotation += dq;
-    const head = loc(b.position, this.angle, 0.13, 1.03);
+    const head = loc(b.position, this.angle, 0.15, 1.10);
     const floor = height(this.level, b.position.x);
     if (!inGap(this.level, head.x) && head.y - 0.15 <= height(this.level, head.x))
       this.end('crash', 'Helmet touched down');

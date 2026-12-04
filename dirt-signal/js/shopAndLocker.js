@@ -76,9 +76,16 @@ export const ITEMS = [
     kit: 'BarsSweep',
     bars: '#ac854e',
   }),
-  item('ember', 'outfit', 'Ember Hoodie', 0, 'Vermilion jersey and graphite riding trousers.', {
-    jersey: null,
-  }),
+  item(
+    'ember',
+    'outfit',
+    'Ember Exo',
+    0,
+    'Number 27 race jersey, graphite riding trousers and articulated carbon knee, elbow and spine protection.',
+    {
+      jersey: null,
+    },
+  ),
   item('glacier', 'outfit', 'Glacier Kit', 55, 'Glacier-blue jersey with dark storm panels.', {
     file: 'riders/rider_glacier.glb',
     jersey: '#7cc6d2',
@@ -101,6 +108,8 @@ const catalog = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
 const starters = ITEMS.filter((i) => i.price === 0).map((i) => i.id);
 const starterGear = Object.fromEntries(starters.map((id) => [catalog[id].slot, id]));
 const key = 'dirt-signal.save.v1';
+export const DAILY_COINS = Object.freeze([10, 15, 20, 25, 30, 40, 60]);
+const utcDay = () => Math.floor(Date.now() / 86400000);
 const whole = (n) => (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0);
 function clean(raw = {}) {
   const s = raw && typeof raw === 'object' ? raw : {};
@@ -124,7 +133,17 @@ function clean(raw = {}) {
   const paid = Array.isArray(s.paid)
     ? s.paid.filter((p) => p && typeof p.id === 'string' && Number.isFinite(p.coins)).slice(-80)
     : [];
-  return { version: 1, coins: whole(s.coins), owned, gear, cleared, best, paid };
+  const stamp = s.daily;
+  const daily =
+    stamp &&
+    Number.isInteger(stamp.day) &&
+    stamp.day >= 0 &&
+    Number.isInteger(stamp.count) &&
+    stamp.count >= 1 &&
+    stamp.count <= DAILY_COINS.length
+      ? { day: stamp.day, count: stamp.count }
+      : { day: -1, count: 0 };
+  return { version: 1, coins: whole(s.coins), owned, gear, cleared, best, paid, daily };
 }
 let memory = clean();
 export let canSave = true;
@@ -171,6 +190,20 @@ window.addEventListener('storage', (e) => {
     window.dispatchEvent(new Event('gear-save'));
   }
 });
+export function dailyStatus(s = save) {
+  const available = utcDay() > s.daily.day;
+  const count = available && s.daily.count === DAILY_COINS.length ? 0 : s.daily.count;
+  return { count, available };
+}
+export const claimDaily = () =>
+  update((s) => {
+    const { count, available } = dailyStatus(s);
+    if (!available) return 0;
+    const reward = DAILY_COINS[count];
+    s.coins += reward;
+    s.daily = { day: utcDay(), count: count + 1 };
+    return reward;
+  });
 export const purchase = (id) =>
   update((s) => {
     const part = catalog[id];
@@ -294,6 +327,48 @@ function part(source, colors, ownedMaterials) {
   });
   return obj;
 }
+const raceTextures = new Map();
+function raceTexture(id) {
+  if (!raceTextures.has(id)) {
+    const image = new URL('../assets/art/racewear-' + id + '.webp', import.meta.url);
+    const job = new THREE.TextureLoader()
+      .loadAsync(image.href)
+      .then((map) => {
+        map.flipY = false;
+        map.colorSpace = THREE.SRGBColorSpace;
+        return map;
+      })
+      .catch((err) => {
+        raceTextures.delete(id);
+        throw err;
+      });
+    raceTextures.set(id, job);
+  }
+  return raceTextures.get(id);
+}
+
+// Solve each leg in the bike plane, keeping the ankle over its rotating pedal.
+function pedalLeg(joints, side) {
+  const knee = joints['shin' + side]?.obj.position;
+  const ankle = joints['foot' + side]?.obj.position;
+  if (!knee || !ankle) return null;
+  const upper = Math.hypot(knee.x, knee.y),
+    lower = Math.hypot(ankle.x, ankle.y);
+  const upperRest = Math.atan2(knee.y, knee.x);
+  const kneeRest = Math.atan2(knee.x * ankle.y - knee.y * ankle.x, knee.x * ankle.x + knee.y * ankle.y);
+  return (dx, dy) => {
+    const x = knee.x + ankle.x + dx,
+      y = knee.y + ankle.y + dy;
+    const cosine = THREE.MathUtils.clamp(
+      (x * x + y * y - upper * upper - lower * lower) / (2 * upper * lower),
+      -1,
+      1,
+    );
+    const bend = Math.sign(kneeRest) * Math.acos(cosine);
+    const angle = Math.atan2(y, x) - Math.atan2(lower * Math.sin(bend), upper + lower * Math.cos(bend));
+    return [angle - upperRest, bend - kneeRest];
+  };
+}
 export async function buildBike(gear) {
   const bike = catalog[gear.bike],
     frameOpt = catalog[gear.frame],
@@ -307,6 +382,10 @@ export async function buildBike(gear) {
     model([bars.file], bars.kit),
     model([outfit.file, 'riders/rider_default.glb'], 'Rider'),
   ]);
+  let dye;
+  if (outfit.jersey && riderArt.scene.getObjectByName('EmberExo')) {
+    dye = await raceTexture(outfit.id);
+  }
   const ownedMaterials = [],
     root = new THREE.Group(),
     frame = part(frameArt, { Paint: frameOpt.paint }, ownedMaterials);
@@ -347,12 +426,46 @@ export async function buildBike(gear) {
     { Jersey: outfit.jersey, Helmet: helmet.shell, Goggles: helmet.lens },
     ownedMaterials,
   );
+  if (dye) {
+    rider.traverse((n) => {
+      if (n.material?.name === 'RaceTextile') {
+        n.material = n.material.clone();
+        n.material.map = dye;
+        ownedMaterials.push(n.material);
+      }
+    });
+  }
   riderPose.add(rider);
+  const anatomical = Boolean(rider.getObjectByName('EmberExo'));
   const joints = {};
-  for (const name of ['armL', 'armR', 'forearmL', 'forearmR', 'thighL', 'thighR']) {
+  for (const name of [
+    'armL',
+    'armR',
+    'forearmL',
+    'forearmR',
+    'thighL',
+    'thighR',
+    'shinL',
+    'shinR',
+    'footL',
+    'footR',
+    'chest',
+    'head',
+  ]) {
     const obj = rider.getObjectByName(name);
     if (obj) joints[name] = { obj, rest: obj.quaternion.clone() };
   }
+  let crank = frame.getObjectByName('crankSet');
+  if (!crank)
+    frame.traverse((n) => {
+      if (n.userData.part === 'crank') crank = n;
+    });
+  const pedals = crank
+    ? crank.children.filter((n) => n.userData.part === 'pedal' || /^pedal[RL]$/.test(n.name))
+    : [];
+  const legs = anatomical && crank ? { R: pedalLeg(joints, 'R'), L: pedalLeg(joints, 'L') } : {};
+  let crankAngle = 0,
+    previousRoll = 0;
   const mixer = new THREE.AnimationMixer(rider);
   const clips = {};
   for (const clip of riderArt.animations || []) {
@@ -374,6 +487,12 @@ export async function buildBike(gear) {
       wheelParts[i].axle.rotation.z = p.spin[i];
       wheelParts[i].travel.position.y = p.travel[i];
     }
+    if (crank) {
+      crankAngle = (crankAngle + (p.spin[0] - previousRoll) * 0.42 * pedal) % (Math.PI * 2);
+      crank.rotation.z = crankAngle;
+      for (const platform of pedals) platform.rotation.z = -crankAngle;
+    }
+    previousRoll = p.spin[0];
     const k = trick?.index ?? -1,
       t = k < 0 ? 0 : Math.min(1, trick.time / TRICKS[k].time);
     const s = t * t * (3 - 2 * t),
@@ -402,13 +521,29 @@ export async function buildBike(gear) {
         release = k === 3 ? hold : 0;
       riderPose.position.set(-0.31 * fly - 0.05 * release, 0.14 * fly + 0.055 * release, 0);
       riderPose.rotation.z = -1.03 * fly + 0.17 * release;
+      const pedalPhase = Math.sin(p.spin[0] * 0.42) * pedal;
+      joint('chest', 0, 0, -0.065 * fly + 0.075 * release);
+      joint('head', 0, 0, 0.32 * fly - 0.12 * release);
       for (const [side, sign] of [
-        ['L', 1],
-        ['R', -1],
+        ['L', anatomical ? -1 : 1],
+        ['R', anatomical ? 1 : -1],
       ]) {
         joint('arm' + side, sign * release * 0.45, -sign * release * 1.17, fly * 0.64 + release * 0.79);
         joint('forearm' + side, 0, -sign * release * 0.34, fly * 0.2 + release * 0.31);
-        joint('thigh' + side, 0, 0, Math.sin(p.spin[0] * 0.42) * pedal * 0.18 * sign - fly * 0.48);
+        let hipTurn = pedalPhase * 0.18 * sign,
+          kneeTurn = -pedalPhase * 0.27 * sign;
+        if (legs[side]) {
+          const end = side === 'R' ? 1 : -1;
+          const cos = Math.cos(crankAngle),
+            sin = Math.sin(crankAngle);
+          [hipTurn, kneeTurn] = legs[side](
+            end * (0.125 * (cos - 1) + 0.055 * sin),
+            end * (0.125 * sin - 0.055 * (cos - 1)),
+          );
+        }
+        joint('thigh' + side, 0, 0, hipTurn * (1 - fly) - fly * (anatomical ? 0.93 : 0.48));
+        joint('shin' + side, 0, 0, kneeTurn * (1 - fly) + fly * 0.85);
+        joint('foot' + side, 0, 0, -(hipTurn + kneeTurn) * (1 - fly) + fly * 0.2);
       }
     }
   }
