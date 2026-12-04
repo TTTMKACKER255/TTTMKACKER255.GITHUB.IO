@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b2827" />
+    <meta
+      name="description"
+      content="Ride eight dirt trails, land BMX tricks and build a custom bike in Dirt Signal."
+    />
+    <title>Dirt Signal • Freeride</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231b2827'/%3E%3Cpath d='M5 45 27 16h12L17 45zm21 0 16-21h12L38 45z' fill='%23fa713d'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./assets/fonts/barlow-condensed-800-italic.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+          "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="mast" id="mast">
+      <div class="mast-inner">
+        <button class="brand" data-tab="play" aria-label="Dirt Signal trail selection">
+          <i class="mark" aria-hidden="true"></i>DIRT SIGNAL
+        </button>
+        <nav aria-label="Game sections">
+          <button data-tab="play" aria-current="page">Play</button>
+          <button data-tab="shop">Item Shop</button>
+          <button data-tab="locker">Locker</button>
+        </nav>
+        <span class="wallet" title="Trail coins"
+          ><i aria-hidden="true">$</i><b class="balance">0</b><span class="sr"> coins</span></span
+        >
+      </div>
+    </header>
+    <div id="boot-error" class="error-banner" role="alert" hidden></div>
+    <main>
+      <section id="play-view" class="wrap">
+        <div class="hero" id="hero">
+          <img
+            src="./assets/art/dirt-trails.webp"
+            alt="An airborne BMX rider above an alpine dirt jump"
+            fetchpriority="high"
+          />
+          <div class="hero-copy">
+            <p class="eyebrow">
+              <span class="signal-line"></span><span id="chapter-label">CHAPTER 01 / 02</span>
+            </p>
+            <h1 id="chapter-name">DIRT<br />TRAILS</h1>
+            <div class="hero-meta">
+              <span id="chapter-region">Red Mesa</span><i></i
+              ><span id="chapter-progress">0 of 5 trails cleared</span>
+            </div>
+          </div>
+          <div class="chapter-switch" aria-label="Choose chapter">
+            <button id="prev-chapter" aria-label="Previous chapter">‹</button>
+            <span id="chapter-count">01 / 02</span>
+            <button id="next-chapter" aria-label="Next chapter">›</button>
+          </div>
+        </div>
+        <div class="section-row">
+          <h2>Choose a trail</h2>
+          <button class="text-btn" id="show-controls"><span aria-hidden="true">⌨︎</span> Controls</button>
+        </div>
+        <div id="course-list" class="course-list" aria-label="Trail selection"></div>
+        <div class="launch-bar">
+          <div>
+            <p class="eyebrow dark" id="level-meta"></p>
+            <p id="level-tip">Loading the trail list…</p>
+          </div>
+          <button class="action" id="launch" disabled>Ride trail <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+      <section id="gear-view" class="wrap" hidden>
+        <div class="section-row gear-heading">
+          <div>
+            <p class="eyebrow dark">DIRT SIGNAL GARAGE</p>
+            <h1 id="gear-title">Locker</h1>
+          </div>
+          <p id="gear-intro"></p>
+        </div>
+        <div id="group-tabs" class="group-tabs" aria-label="Equipment categories"></div>
+        <div class="gear-layout">
+          <div class="garage-stage">
+            <div
+              id="garage-port"
+              tabindex="0"
+              aria-label="3D bike. Drag horizontally or use the rotate buttons."
+            ></div>
+            <span class="stage-tag">3D inspection</span>
+            <div class="turn-buttons">
+              <button id="rotate-left" aria-label="Rotate left">↶</button><span>Turntable</span
+              ><button id="rotate-right" aria-label="Rotate right">↷</button>
+            </div>
+          </div>
+          <div class="stock">
+            <div id="item-list"></div>
+            <div class="part-action">
+              <h2 id="part-name"></h2>
+              <p id="part-detail"></p>
+              <button id="part-button" class="action"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="ride-view" hidden aria-label="Trail run">
+        <div id="ride-port"></div>
+        <div class="ride-top">
+          <div class="ride-badge">
+            <span class="eyebrow" id="ride-course"></span><strong id="ride-name"></strong>
+          </div>
+          <div class="ride-stats">
+            <div><small>Banked</small><b id="hud-score">0</b></div>
+            <div><small>Target</small><b id="hud-target">0</b></div>
+          </div>
+          <button id="pause" class="square" aria-label="Pause run">Ⅱ</button>
+        </div>
+        <div class="distance">
+          <span id="hud-distance"></span><i><b id="distance-fill"></b></i>
+        </div>
+        <div id="combo" aria-live="polite"></div>
+        <div class="speed"><b id="hud-speed">0</b><span> KM/H</span></div>
+        <div class="key-strip">
+          <b>W / S</b> Drive &amp; brake <b>A / D</b> Lean <b>SPACE</b> Hop <b>1–4</b> Tricks
+        </div>
+        <div id="touch-pad">
+          <div class="touch-group">
+            <button data-control="back" aria-label="Lean back">↶</button
+            ><button data-control="forward" aria-label="Lean forward">↷</button>
+          </div>
+          <div class="touch-tricks">
+            <button data-trick="0" aria-label="Tailwhip">1</button
+            ><button data-trick="1" aria-label="Barspin">2</button
+            ><button data-trick="2" aria-label="Superman">3</button
+            ><button data-trick="3" aria-label="No-Hander">4</button>
+          </div>
+          <div class="touch-group">
+            <button data-control="brake">Brake</button><button data-control="hop">Hop</button
+            ><button data-control="go">Go</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <p id="status" role="status" aria-live="polite"></p>
+    <dialog id="controls-dialog">
+      <div class="dialog-inner">
+        <p class="eyebrow dark">RIDER HANDBOOK</p>
+        <h2>Controls</h2>
+        <dl class="controls">
+          <div>
+            <dt>W / ↑</dt>
+            <dd>Accelerate or pedal</dd>
+          </div>
+          <div>
+            <dt>S / ↓</dt>
+            <dd>Brake, then reverse</dd>
+          </div>
+          <div>
+            <dt>A / D or ← / →</dt>
+            <dd>Lean back / forward</dd>
+          </div>
+          <div>
+            <dt>Space</dt>
+            <dd>Bunny hop</dd>
+          </div>
+          <div>
+            <dt>1 / 2</dt>
+            <dd>Tailwhip / Barspin</dd>
+          </div>
+          <div>
+            <dt>3 / 4</dt>
+            <dd>Superman / No-Hander</dd>
+          </div>
+          <div>
+            <dt>Esc / P</dt>
+            <dd>Pause or resume</dd>
+          </div>
+        </dl>
+        <p>Start tricks in the air. Match the angle of the trail on landing to bank the combo.</p>
+        <form method="dialog"><button class="action">Back to trails</button></form>
+      </div>
+    </dialog>
+    <dialog id="run-dialog">
+      <div class="dialog-inner">
+        <p class="eyebrow dark" id="dialog-tag"></p>
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-copy"></p>
+        <div id="result-grid"></div>
+        <div id="dialog-actions"></div>
+      </div>
+    </dialog>
+    <noscript><p class="error-banner">Enable JavaScript to play Dirt Signal.</p></noscript>
+    <script type="module">
+      import('./js/main.js').catch((error) => {
+        const banner = document.querySelector('#boot-error');
+        banner.hidden = false;
+        banner.textContent =
+          'Game modules could not start. Serve the extracted folder over HTTP and check the CDN connection. ' +
+          error.message;
+      });
+    </script>
+  </body>
+</html>
