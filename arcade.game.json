@@ -1,0 +1,35 @@
+{
+  "slug": "final-third",
+  "title": "Final Third",
+  "summary": "Take Kingsport to the top of a ten-club league. Beat defenders, curl shots into the corners and negotiate transfers in this pixel-art football career.",
+  "genres": ["Sports", "Arcade"],
+  "tags": ["Football", "Single player", "Pixel art", "Management"],
+  "input": "Keyboard, mouse and touch",
+  "releaseDate": "2026-12-18",
+  "buildDir": "web-export",
+  "entry": "index.html",
+  "mediaDir": "arcade-art",
+  "cover": "cover.png",
+  "coverAlt": "Final Third above a football pitch at sunset with the Kingsport and Redbridge crests.",
+  "controls": [
+    ["Move", "WASD or arrow keys"],
+    ["Sprint", "Hold Shift while moving"],
+    ["Skill moves", "Q for a step-over, E to spin, R for a rainbow flick"],
+    ["Aim a pass or shot", "Drag back on the pitch and release"],
+    ["Quick pass or shot", "F to pass, Space to shoot"],
+    ["Change curl", "C"],
+    ["Pause or go back", "Escape"]
+  ],
+  "touchControls": [
+    ["Move", "Drag the stick at the lower left"],
+    ["Sprint or use a skill", "Hold Sprint or tap Step, Spin or Flick"],
+    ["Pass or shoot", "Pull back on the pitch, aim the dots and release"],
+    ["Change curl", "Tap Curl"]
+  ],
+  "launchTest": {"ready": "#game"},
+  "creditProducts": [
+    {"id":"coins-250","name":"250 Game Coins","description":"One-time pack of 250 Final Third coins for training, confidence or transfer funds.","credits":100,"repeatable":false},
+    {"id":"coins-750","name":"750 Game Coins","description":"One-time pack of 750 Final Third coins for training, confidence or transfer funds.","credits":250,"repeatable":false},
+    {"id":"coins-1800","name":"1800 Game Coins","description":"One-time pack of 1800 Final Third coins for training, confidence or transfer funds.","credits":500,"repeatable":false}
+  ]
+}
